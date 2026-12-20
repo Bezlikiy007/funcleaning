@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" fill="none" class="brand-mark" aria-hidden="true">
+ <g stroke="#00624f" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M3 38V19L21 4l9 7.5M10 38V22l11-9 5 4.2M17 38V25.5l4-3.3"/>
+ <path d="M4 38h21c8 0 12-4 12-11"/>
+ </g>
+ <path fill="#00624f" d="M34.7 11.5C36 18 37 19 43 20.5c-6 1.4-7 2.4-8.3 9-1.4-6.6-2.4-7.6-8.4-9 6-1.5 7-2.5 8.4-9Z"/>
+</svg>
