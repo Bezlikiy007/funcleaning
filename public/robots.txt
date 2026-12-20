@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://funcleaning.pages.dev/sitemap.xml
