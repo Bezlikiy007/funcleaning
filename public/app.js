@@ -25,7 +25,7 @@ const attribution=Object.fromEntries(['source','medium','campaign','content','te
 
 function reset(){
  picked.clear();answers=initial();fields={city:'Edmonton',reply:'Text',date:'',slot:''};
- try{Object.assign(fields,JSON.parse(localStorage.getItem('funLiveContact')||'{}'))}catch{}
+ try{Object.assign(fields,JSON.parse(localStorage.getItem('funPreviewContact')||'{}'))}catch{}
 }
 reset();
 function notify(msg){$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2400)}
@@ -64,7 +64,7 @@ function go(n){
  $('feature').dataset.info=id;
  [$('line1').textContent,$('line2').textContent]=headlines[id];
  $('position').textContent=String(slide+1).padStart(2,'0')+' / 06';
- $('lead').innerHTML='<b>'+name(id)+' from $'+s.from+' incl. GST</b><br>'+(home?'See your total as you add rooms and extras.':s.desc);
+ $('lead').innerHTML='<b>'+name(id)+' from $'+s.from+' · incl. GST</b><br>'+(home?'See your total as you add rooms and extras.':s.desc);
  $('primary').firstElementChild.textContent='Get my price';
  $('primary').dataset.start=id;
  document.querySelector('.slide-track i').style.transform='translateX('+(slide*100)+'%)';
@@ -387,11 +387,11 @@ async function api(path,body){
 async function mountStripe(v){
  try{
   if(offline){
-   $('payment').innerHTML='<p class="testnote">Open this page on the Fun Cleaning website to pay securely.</p>';return;
+   $('payment').innerHTML='<p class="testnote">Test preview · Stripe needs the booking server. No payment or visit is created here.</p>';return;
   }
   const cfg=await api('config',{});
   if(v!==version)return;
-  if(demo||cfg.test!==false||cfg.catalogue!==FunOrder.catalogue)throw Error('Configuration mismatch');
+  if(cfg.test!==demo||cfg.catalogue!==FunOrder.catalogue)throw Error('Configuration mismatch');
   if(!cfg.key?.startsWith(demo?'pk_test_':'pk_live_'))throw Error('Wrong mode');
   stripeScript??=new Promise((ok,bad)=>{
    const script=document.createElement('script');script.src='https://js.stripe.com/endive/stripe.js';script.onload=ok;script.onerror=()=>{stripeScript=null;bad()};document.head.append(script);
@@ -411,9 +411,9 @@ async function mountStripe(v){
 }
 function unavailable(){
  version++;payment?.element?.destroy();payment=null;refresh();
- $('payment').innerHTML='<p>Online payment is unavailable. Your details are still here.</p><a class="link-action" href="sms:+17802322199">Text Fun Cleaning</a> <button type="button" class="edit" id="reconnect">Retry payment setup</button>';
+ $('payment').innerHTML='<p>Stripe is unavailable. Your details are still here.</p><button type="button" class="edit" id="reconnect">Retry payment setup</button>';
  $('reconnect').onclick=()=>wizard(3);
- fail('Payment unavailable. Please try again later.');
+ fail('Payment unavailable. No charge was made.');
 }
 function setBusy(value){
  busy=value;all('#popup button').forEach(b=>b.disabled=value);
@@ -424,8 +424,8 @@ function complete(amount,id){
  try{
   if(fields.remember){
    const {person,email,phone,reply}=fields;
-   localStorage.setItem('funLiveContact',JSON.stringify({person,email,phone,reply,saved:true,remember:true}));
-  }else localStorage.removeItem('funLiveContact');
+   localStorage.setItem('funPreviewContact',JSON.stringify({person,email,phone,reply,saved:true,remember:true}));
+  }else localStorage.removeItem('funPreviewContact');
  }catch{}
  busy=false;payment?.element?.destroy();payment=null;attempt=null;reset();
  show('<div class="pad success"><div class="tick">'+icon('check')+'</div>'+heading(demo?'Test payment received':'Payment received')+'<h3>'+cash(amount)+' CAD</h3><p class="ref">Order '+esc(id.slice(0,8).toUpperCase())+'</p><p>'+(demo?'Your test order was recorded. No money was taken and no visit was booked.':'Your visit is paid in full. We’ll contact you to confirm your time.')+'</p><button class="btn" data-close>Done</button><button class="edit" data-copy="'+esc(copy)+'">Copy details '+icon('copy')+'</button></div>');
@@ -440,18 +440,18 @@ async function verify(id){
  try{
   const state=await api('status',{id});
   if(['refunded','partially_refunded'].includes(state.status)){
-   try{sessionStorage.removeItem('pendingVisitLive')}catch{}
+   try{sessionStorage.removeItem('pendingVisit')}catch{}
    busy=false;show('<div class="pad">'+heading('Refund update')+'<p>'+cash(state.refunded)+' CAD refunded.</p></div>');return
   }
   if(state.status==='paid'){
    if(!Number.isSafeInteger(state.amount)||(attempt?.id===id&&state.amount!==JSON.parse(attempt.payload).expected))throw Error('Amount mismatch');
-   try{sessionStorage.removeItem('pendingVisitLive')}catch{}
+   try{sessionStorage.removeItem('pendingVisit')}catch{}
    if(fields.street&&attempt?.id===id)complete(state.amount,id);
    else {busy=false;show('<div class="pad">'+heading(demo?'Test payment received':'Payment received')+'<p>Order '+esc(id.slice(0,8).toUpperCase())+' · '+cash(state.amount)+' CAD</p><p>'+(demo?'No real payment or visit.':'We’ll contact you to confirm your visit time.')+'</p><button class="btn" data-close>Done</button></div>')}
    return;
   }
   if(state.status==='failed'){
-   try{sessionStorage.removeItem('pendingVisitLive')}catch{}
+   try{sessionStorage.removeItem('pendingVisit')}catch{}
    if($('forward')){setBusy(false);fail('Payment wasn’t completed. Check your card and try again.');return}
    busy=false;show('<div class="pad">'+heading('Payment incomplete')+'<p>Your visit hasn’t been booked.</p><button class="btn" data-open="quote">Choose services</button></div>');return
   }
@@ -469,7 +469,7 @@ async function pay(){
   if(t.total!==amount)throw Error('Please review your total again.');
   const check=await elements.submit();
   if(check.error)throw Error(check.error.message);
-  let prior;try{prior=sessionStorage.getItem('pendingVisitLive')}catch{}
+  let prior;try{prior=sessionStorage.getItem('pendingVisit')}catch{}
   if(prior&&/^[a-f0-9-]{36}$/.test(prior))return verify(prior);
   const order={items:items(),fields,attribution,expected:t.total};
   const payload=JSON.stringify(order);
@@ -477,12 +477,12 @@ async function pay(){
   const intent=await api('create',{...order,id:attempt.id});
   if(intent.amount!==t.total||(!intent.paid&&!intent.pending&&!intent.secret))throw Error('Review your total again.');
 
-  try{sessionStorage.setItem('pendingVisitLive',attempt.id)}catch{}
+  try{sessionStorage.setItem('pendingVisit',attempt.id)}catch{}
   if(intent.paid||intent.pending)return verify(attempt.id);
   confirming=true;
   const result=await stripe.confirmPayment({elements,clientSecret:intent.secret,confirmParams:{return_url:location.origin+'/?order='+attempt.id},redirect:'if_required'});
   if(result.error?.type==='validation_error'||result.error?.type==='card_error'){
-   confirming=false;try{sessionStorage.removeItem('pendingVisitLive')}catch{}
+   confirming=false;try{sessionStorage.removeItem('pendingVisit')}catch{}
    throw Error(result.error.message);
   }
   await verify(attempt.id);
@@ -552,7 +552,7 @@ document.addEventListener('click',e=>{
   b.scrollIntoView({block:'nearest',inline:'center'});$('times').innerHTML=times();refresh();
  }
  else if(d.slot){fields.slot=d.slot;all('[data-slot]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()}
- else if('forget'in d){try{localStorage.removeItem('funLiveContact')}catch{};['person','phone','email','remember','saved'].forEach(k=>delete fields[k]);wizard(2)}
+ else if('forget'in d){try{localStorage.removeItem('funPreviewContact')}catch{};['person','phone','email','remember','saved'].forEach(k=>delete fields[k]);wizard(2)}
  else if('back'in d){if(!screen)popup.close();else if(screen===1&&detail)wizard(1,detail-1);else wizard(screen-1,screen===2?picked.size-1:0)}
  else if('edit'in d)wizard(1,+d.edit);
  else if('visit'in d)wizard(2);
@@ -574,7 +574,7 @@ function route(){
 let lastShown=0;
 go(0);sync();
 let pending=new URLSearchParams(location.search).get('order');
-if(!offline&&!pending){try{pending=sessionStorage.getItem('pendingVisitLive')}catch{}}
+if(!offline&&!pending){try{pending=sessionStorage.getItem('pendingVisit')}catch{}}
 if(!offline&&pending&&/^[0-9a-f-]{36}$/.test(pending)){history.replaceState(null,'','/');verify(pending)}
 else route();
 window.addEventListener('hashchange',()=>{if(!busy)route()});

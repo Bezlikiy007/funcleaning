@@ -157,7 +157,30 @@ function legacy(items,slot='',now=Date.now()){
   parts:breakdown(l,nets[i]+taxes[i])}));
  return {net,tax,total:net+tax,lines};
 }
-// Approved for comparison to the supplied v4 reference only. No rounded uplift.
-const catalogue='fun-visit-v4';
-globalThis.FunOrder={schema,questions,initial,validateVisit,cityNames,quote,retail:legacy,catalogue};
+// Test catalogue. The single-service targets include GST. Retain v4 incremental
+// amounts, per-order savings and the provider basis, including multi-vehicle visits.
+const catalogue='v5-rounded-test';
+const starts=Object.freeze({cleaning:13900,windows:16900,snow:7500,leaf:10900,lawn:7200,car:7200});
+const base=initial();
+const lift=Object.fromEntries(Object.entries(starts).map(([id,target])=>
+ [id,target-legacy([{id,details:base[id]}]).total]));
+function retail(items,slot='',now=Date.now()){
+ const original=legacy(items,slot,now);
+ if(!original.total)return original;
+ const lines=original.lines.map(l=>{
+  const delta=lift[l.id]*l.qty;
+  const amount=l.amount+delta;
+  const parts=l.parts.map((p,i)=>({...p,amount:p.amount+(i===0?delta:0)}));
+  return {...l,amount,parts,tax:Math.floor(amount/21)};
+ });
+ const total=lines.reduce((s,l)=>s+l.amount,0);
+ // Extract 5% GST from the inclusive price. Allocate any residual cents once.
+ const tax=Math.round(total/21);
+ const rest=tax-lines.reduce((s,l)=>s+l.tax,0);
+ const rank=[...lines].sort((a,b)=>b.amount%21-a.amount%21||a.id.localeCompare(b.id));
+ for(let i=0;i<rest;i++)rank[i].tax++;
+ for(const l of lines)l.net=l.amount-l.tax;
+ return {lines,total,tax,net:total-tax};
+}
+globalThis.FunOrder={schema,questions,initial,validateVisit,cityNames,quote,legacy,retail,catalogue};
 })();
