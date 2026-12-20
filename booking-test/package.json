@@ -1,0 +1,6 @@
+{
+  "name": "funcleaning-booking-test",
+  "private": true,
+  "scripts": {"test": "node test.mjs"},
+  "dependencies": {"stripe": "23.4.0"}
+}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>House cleaning price | Fun Cleaning Services</title>
+    <link rel="stylesheet" href="booking.css" />
+    <script defer src="pricing.js"></script>
+    <script defer src="booking.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="https://funcleaning.skokegor47.workers.dev/" class="brand">Fun Cleaning</a
+      ><span>Edmonton &amp; St. Albert</span>
+    </header>
+    <main>
+      <p id="mode" role="status">Checking availability…</p>
+      <div class="layout">
+        <section>
+          <nav aria-label="Booking progress">
+            <ol>
+              <li>Your home</li>
+              <li>Your visit</li>
+              <li>Review</li>
+            </ol>
+          </nav>
+          <form id="book" novalidate>
+            <fieldset id="home">
+              <legend>What needs cleaning?</legend>
+              <p>
+                Standard cleaning starts at <b>$129 including GST</b>. Choose
+                the rooms you’d like cleaned.
+              </p>
+              <details class="scope">
+                <summary>What’s included for $129?</summary>
+                <p>
+                  One kitchen, one living room, one bedroom and one full
+                  bathroom. We dust reachable surfaces, vacuum and mop floors,
+                  clean kitchen counters, the sink, stovetop and appliance
+                  exteriors, clean bathroom fixtures and take out garbage. For a
+                  studio, set bedrooms to zero. The minimum price still applies.
+                </p>
+              </details>
+              <div id="rooms"></div>
+              <h2>Inside appliances</h2>
+              <div id="extras"></div>
+              <p class="small">
+                For a deep clean, move-out or other service,
+                <a href="https://funcleaning.skokegor47.workers.dev/#quote">request a custom quote</a>.
+              </p>
+            </fieldset>
+            <fieldset id="visit" hidden>
+              <legend>When works for you?</legend>
+              <p>
+                Choose a preferred arrival in Edmonton time. We’ll confirm it
+                once a cleaner is assigned.
+              </p>
+              <label>Service city<select id="city" required></select></label>
+              <label>Preferred day<select id="day" required></select></label>
+              <div
+                id="times"
+                role="group"
+                aria-label="Preferred arrival time"
+              ></div>
+              <p id="rush" aria-live="polite"></p>
+              <h2>Where should we clean?</h2>
+              <label
+                >Street address and unit<input
+                  id="street"
+                  required
+                  maxlength="200"
+                  autocomplete="street-address"
+              /></label>
+              <label
+                >Alberta postal code<input
+                  id="postal"
+                  required
+                  maxlength="7"
+                  autocomplete="postal-code"
+                  placeholder="T5J 0N3"
+                  pattern="[Tt][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]"
+              /></label>
+              <label
+                >Your name<input
+                  id="customer"
+                  required
+                  maxlength="100"
+                  autocomplete="name"
+              /></label>
+              <label
+                >Email<input
+                  id="email"
+                  type="email"
+                  required
+                  maxlength="200"
+                  autocomplete="email"
+              /></label>
+              <label
+                >Phone for your visit<input
+                  id="phone"
+                  type="tel"
+                  required
+                  maxlength="25"
+                  autocomplete="tel"
+              /></label>
+            </fieldset>
+            <fieldset id="pay" hidden>
+              <legend>Review your visit</legend>
+              <div id="details"></div>
+              <p id="payCopy"></p>
+            </fieldset>
+            <p role="alert" id="error"></p>
+            <div class="bar">
+              <button type="button" id="back" class="secondary" hidden>
+                Back</button
+              ><button type="button" id="forward">Choose a visit →</button
+              ><button type="button" id="review" hidden>Review →</button
+              ><button id="checkout" type="submit" hidden>Authorize</button>
+            </div>
+          </form>
+          <section id="result" hidden>
+            <h1 id="resultTitle"></h1>
+            <p id="resultText" role="status"></p>
+            <button type="button" id="check" hidden>Check status</button
+            ><a href="https://funcleaning.skokegor47.workers.dev/">Back to Fun Cleaning</a>
+          </section>
+        </section>
+        <aside aria-label="Price summary">
+          <img
+            class="roomphoto"
+            src="room.webp"
+            alt=""
+            width="640"
+            height="300"
+          />
+          <div class="receipt">
+            <h2>Your price</h2>
+            <p>One standard cleaning visit</p>
+            <dl id="lines"></dl>
+            <div class="total">
+              <span>Total CAD</span
+              ><strong id="total" aria-live="polite"></strong>
+            </div>
+            <small id="taxNote"></small>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
