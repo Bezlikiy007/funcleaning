@@ -1,0 +1,6 @@
+Address index only (locality-0.js through locality-7.js)
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+Alberta extract via https://download.geofabrik.de/north-america/canada/alberta.html
+This derivative database of distinct street addresses and postal codes is available in
+machine-readable form in these eight JavaScript files under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
